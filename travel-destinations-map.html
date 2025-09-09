@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opcje weekendowego wyjazdu - 8-10 listopada 2025</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-in;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        #map {
+            height: 500px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            border: 3px solid white;
+        }
+        
+        .destinations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .destination-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .destination-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .destination-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .destination-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .flag {
+            font-size: 1.2em;
+        }
+        
+        .price-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            color: #666;
+        }
+        
+        .info-row strong {
+            color: #333;
+            margin-right: 5px;
+        }
+        
+        .icon {
+            width: 20px;
+            margin-right: 8px;
+        }
+        
+        .summary-box {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .summary-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .summary-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .summary-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .summary-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .warning-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.85em;
+            margin-left: 5px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .popup-content {
+            font-size: 14px;
+        }
+        
+        .popup-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .popup-detail {
+            margin: 4px 0;
+        }
+        
+        a {
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗺️ Opcje weekendowego wyjazdu</h1>
+            <p>8-10 listopada 2025 • Z lotniska Warszawa Chopin / Modlin</p>
+        </div>
+        
+        <div class="summary-box">
+            <div class="summary-title">Szybkie porównanie</div>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Najtańsza opcja</div>
+                    <div class="summary-value">Oslo - 1 000 PLN</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Najdroższa opcja</div>
+                    <div class="summary-value">Mediolan - 1 700+ PLN</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Najlepsze godziny lotów</div>
+                    <div class="summary-value">Budapeszt</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Liczba destynacji</div>
+                    <div class="summary-value">6 miast</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="map"></div>
+        
+        <div class="destinations-grid">
+            <div class="destination-card">
+                <div class="destination-name">
+                    <span class="flag">🇭🇺</span> Budapeszt
+                </div>
+                <div class="price-badge">~1 118 PLN razem</div>
+                <div class="info-row">
+                    <span class="icon">✈️</span>
+                    <strong>Lot:</strong> 618 PLN (Wizzair)
+                </div>
+                <div class="info-row">
+                    <span class="icon">🏨</span>
+                    <strong>Nocleg:</strong> 200-300 PLN
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Wylot:</strong> 8:10 → 9:30
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Powrót:</strong> 19:10 → 20:25
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/hu/fashion-street-apartments-budapest1.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 1</a>
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/hu/fresh-urban-getaway-w-sauna-3min-to-opera.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 2</a>
+                </div>
+            </div>
+            
+            <div class="destination-card">
+                <div class="destination-name">
+                    <span class="flag">🇮🇹</span> Mediolan
+                </div>
+                <div class="price-badge">~1 700+ PLN razem</div>
+                <div class="info-row">
+                    <span class="icon">✈️</span>
+                    <strong>Lot:</strong> 500-800 PLN (Wizzair)
+                </div>
+                <div class="info-row">
+                    <span class="icon">🏨</span>
+                    <strong>Nocleg:</strong> 400-500 PLN
+                </div>
+                <div class="info-row">
+                    <span class="icon">⚽</span>
+                    <strong>Mecz Inter-Lazio:</strong> 60-120 EUR
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Wylot:</strong> 8:40 → 10:50
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Powrót:</strong> 21:00 → 23:00
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/it/i-host-luxury-apartment-cherubini-6.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 1</a>
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/it/ampio-ed-elegante-appartamento-2-camere-e-2-bagni.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 2</a>
+                </div>
+            </div>
+            
+            <div class="destination-card">
+                <div class="destination-name">
+                    <span class="flag">🇳🇴</span> Oslo
+                </div>
+                <div class="price-badge">~1 000 PLN razem</div>
+                <div class="info-row">
+                    <span class="icon">✈️</span>
+                    <strong>Lot:</strong> 300 PLN
+                </div>
+                <div class="info-row">
+                    <span class="icon">🏨</span>
+                    <strong>Nocleg:</strong> 400 PLN
+                </div>
+                <div class="info-row">
+                    <span class="icon">⚠️</span>
+                    <strong>Uwaga:</strong> Drogo na miejscu
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Wylot:</strong> 7:05 → 9:05
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Powrót:</strong> 9:40 → 11:30
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/no/super-stay.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 1</a>
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/no/flott-stor-enebolig.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 2</a>
+                </div>
+            </div>
+            
+            <div class="destination-card">
+                <div class="destination-name">
+                    <span class="flag">🇷🇴</span> Bukareszt
+                </div>
+                <div class="price-badge">~1 200 PLN razem</div>
+                <div class="info-row">
+                    <span class="icon">✈️</span>
+                    <strong>Lot:</strong> 550 PLN
+                </div>
+                <div class="info-row">
+                    <span class="icon">🏨</span>
+                    <strong>Nocleg:</strong> 300-400 PLN
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Wylot:</strong> 5:55 → 8:50
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Powrót:</strong> 21:55 → 22:40
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/ro/urban-heaven-in-piata-universitatii.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 1</a>
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/ro/central-family-2-bedrooms-apartment-park-view.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 2</a>
+                </div>
+            </div>
+            
+            <div class="destination-card">
+                <div class="destination-name">
+                    <span class="flag">🇬🇧</span> Londyn
+                </div>
+                <div class="price-badge">~1 350 PLN razem</div>
+                <div class="info-row">
+                    <span class="icon">✈️</span>
+                    <strong>Lot (Chopin):</strong> 600 PLN
+                </div>
+                <div class="info-row" style="background: #fff3cd; padding: 5px; border-radius: 5px;">
+                    <span class="icon">✈️</span>
+                    <strong>Alternatywa (Modlin):</strong>
+                    <span class="warning-badge">Transport!</span>
+                </div>
+                <div class="info-row" style="padding-left: 28px;">
+                    <strong>Wylot:</strong> 6:45 → 8:00 (STN)
+                </div>
+                <div class="info-row" style="padding-left: 28px;">
+                    <strong>Powrót:</strong> 21:10 → 00:25
+                </div>
+                <div class="info-row">
+                    <span class="icon">🏨</span>
+                    <strong>Nocleg:</strong> 300-500 PLN
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Wylot (Chopin):</strong> 10:25 → 11:55
+                </div>
+                <div class="info-row">
+                    <span class="icon">🕐</span>
+                    <strong>Powrót (Chopin):</strong> 18:55 → 22:20
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/gb/mile-end-double-rooms-27-guest-house.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 1</a>
+                </div>
+                <div class="info-row">
+                    <span class="icon">🔗</span>
+                    <a href="https://www.booking.com/hotel/gb/the-mowbray-court.pl.html" target="_blank" style="color: #667eea;">Przykładowy nocleg 2</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize map
+        const map = L.map('map').setView([52.2297, 21.0122], 4);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Destination data
+        const destinations = [
+            {
+                name: 'Warszawa (Start)',
+                coords: [52.2297, 21.0122],
+                info: 'Punkt startowy - Lotnisko Chopina / Modlin',
+                flag: '🇵🇱'
+            },
+            {
+                name: 'Budapeszt',
+                coords: [47.4979, 19.0402],
+                info: 'Lot: 618 PLN<br>Nocleg: 200-300 PLN<br>Razem: ~1 118 PLN',
+                flag: '🇭🇺'
+            },
+            {
+                name: 'Mediolan',
+                coords: [45.4642, 9.1900],
+                info: 'Lot: 500-800 PLN<br>Nocleg: 400-500 PLN<br>Inter-Lazio: 60-120 EUR<br>Razem: ~1 700+ PLN',
+                flag: '🇮🇹'
+            },
+            {
+                name: 'Oslo',
+                coords: [59.9139, 10.7522],
+                info: 'Lot: 300 PLN<br>Nocleg: 400 PLN<br>Razem: ~1 000 PLN<br>⚠️ Drogo na miejscu',
+                flag: '🇳🇴'
+            },
+            {
+                name: 'Bukareszt',
+                coords: [44.4268, 26.1025],
+                info: 'Lot: 550 PLN<br>Nocleg: 300-400 PLN<br>Razem: ~1 200 PLN',
+                flag: '🇷🇴'
+            },
+            {
+                name: 'Londyn',
+                coords: [51.5074, -0.1278],
+                info: 'Lot: 600 PLN (Chopin)<br>Alternatywa z Modlina<br>Nocleg: 300-500 PLN<br>Razem: ~1 350 PLN',
+                flag: '🇬🇧'
+            }
+        ];
+        
+        // Add markers to map
+        destinations.forEach((dest, index) => {
+            const icon = L.divIcon({
+                html: `<div style="font-size: 24px;">${dest.flag}</div>`,
+                iconSize: [30, 30],
+                className: 'custom-div-icon'
+            });
+            
+            const marker = L.marker(dest.coords, { icon: icon }).addTo(map);
+            
+            marker.bindPopup(`
+                <div class="popup-content">
+                    <div class="popup-title">${dest.flag} ${dest.name}</div>
+                    <div class="popup-detail">${dest.info}</div>
+                </div>
+            `);
+            
+            // Draw lines from Warsaw to each destination
+            if (index > 0) {
+                const line = L.polyline([destinations[0].coords, dest.coords], {
+                    color: '#667eea',
+                    weight: 2,
+                    opacity: 0.6,
+                    dashArray: '5, 10'
+                }).addTo(map);
+            }
+        });
+    </script>
+</body>
+</html>
